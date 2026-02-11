@@ -1,0 +1,4 @@
+.env
+.sent_posts.json
+Draft Twitter Posts/.sent_posts.json
+.DS_Store

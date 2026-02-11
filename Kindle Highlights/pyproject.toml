@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=65.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kindle-highlights-slack-agent"
+version = "0.1.0"
+description = "Slack bot to organize Kindle highlights and email them"
+requires-python = ">=3.9"
+dependencies = [
+    "slack-bolt>=1.18.0",
+    "beautifulsoup4>=4.11.0",
+    "lxml>=4.9.0",
+    "scikit-learn>=1.2.0",
+    "numpy>=1.24.0",
+    "google-auth-oauthlib>=1.1.0",
+    "google-auth-httplib2>=0.2.0",
+    "google-api-python-client>=2.90.0",
+]

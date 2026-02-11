@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flight Agent</title>
+    <link rel="stylesheet" href="/ui/styles.css" />
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  </head>
+  <body>
+    <main class="container">
+      <header class="hero">
+        <h1>Flight Agent</h1>
+        <p>Natural-language itinerary to search, compare, and checkout.</p>
+      </header>
+
+      <section class="card">
+        <h2>1. Trip Details</h2>
+        <label for="itinerary">Itinerary text</label>
+        <textarea id="itinerary" rows="4">I want to fly from Nagpur to Delhi on the 18th of Feb, then from Amritsar to Jaipur on the 20th of Feb, then from Jaipur to Nagpur on the 22nd of Feb</textarea>
+
+        <div class="grid">
+          <div>
+            <label for="year">Year</label>
+            <input id="year" type="number" value="2026" />
+          </div>
+          <div>
+            <label for="adults">Adults</label>
+            <input id="adults" type="number" min="1" max="9" value="1" />
+          </div>
+          <div>
+            <label for="cabin">Cabin</label>
+            <select id="cabin">
+              <option value="economy">Economy</option>
+              <option value="premium_economy">Premium Economy</option>
+              <option value="business">Business</option>
+              <option value="first">First</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="searchBtn">Search Flights</button>
+      </section>
+
+      <section class="card hidden" id="offersSection">
+        <h2>2. Select One Option Per Leg</h2>
+        <div id="offersContainer"></div>
+      </section>
+
+      <section class="card hidden" id="travelerSection">
+        <h2>3. Traveler & Payment</h2>
+        <div class="grid">
+          <div>
+            <label for="firstName">First name</label>
+            <input id="firstName" type="text" placeholder="Raghav" />
+          </div>
+          <div>
+            <label for="lastName">Last name</label>
+            <input id="lastName" type="text" placeholder="Kumar" />
+          </div>
+          <div>
+            <label for="email">Email</label>
+            <input id="email" type="email" placeholder="name@example.com" />
+          </div>
+          <div>
+            <label for="phone">Phone</label>
+            <input id="phone" type="text" placeholder="+91XXXXXXXXXX" />
+          </div>
+        </div>
+        <button id="payBtn">Pay & Book</button>
+      </section>
+
+      <section class="card hidden" id="resultSection">
+        <h2>4. Booking Result</h2>
+        <pre id="resultOutput"></pre>
+      </section>
+
+      <section class="card" id="statusSection">
+        <h2>Status</h2>
+        <p id="statusText">Ready.</p>
+      </section>
+    </main>
+
+    <script src="/ui/app.js"></script>
+  </body>
+</html>

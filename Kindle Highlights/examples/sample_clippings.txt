@@ -1,0 +1,27 @@
+# Example Kindle My Clippings.txt file
+
+The Example Book (Jane Doe)
+- Your Highlight on Location 123-125 | Added on Tuesday, January 1, 2020 12:00:00 AM
+
+Focus is the gateway to mastery. Without focus, clarity becomes impossible.
+==========
+Another Book (John Smith)
+- Your Highlight on Location 200-201 | Added on Wednesday, February 2, 2021 1:23:45 PM
+
+Learning through repetition builds deep neural pathways and lasting memory.
+==========
+The Example Book (Jane Doe)
+- Your Highlight on Location 400-402 | Added on Thursday, March 3, 2022 2:34:56 PM
+
+Systems thinking allows us to see the forest and not just the trees.
+==========
+The Example Book (Jane Doe)
+- Your Highlight on Location 450-452 | Added on Friday, April 4, 2022 3:45:00 PM
+
+Clarity of thought requires discipline and consistent practice.
+==========
+Another Book (John Smith)
+- Your Highlight on Location 320-322 | Added on Saturday, May 5, 2022 4:56:00 PM
+
+The art of deliberate practice separates experts from novices.
+==========
