@@ -3,7 +3,7 @@ VENV ?= .venv
 VENV_PYTHON := $(VENV)/bin/python
 
 $(VENV_PYTHON):
-	$(PYTHON) -m venv $(VENV)
+	@test -x $(VENV_PYTHON) || $(PYTHON) -m venv $(VENV)
 
 setup: $(VENV_PYTHON)
 	$(VENV_PYTHON) -m pip install --upgrade pip
