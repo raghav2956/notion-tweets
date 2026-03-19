@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MatchAI — AI-Powered Video Screening & Candidate Curation</title>
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    :root {
+      --violet-50:  #F5F3FF;
+      --violet-100: #EDE9FE;
+      --violet-200: #DDD6FE;
+      --violet-400: #A78BFA;
+      --violet-500: #8B5CF6;
+      --violet-600: #7C3AED;
+      --violet-700: #6D28D9;
+      --violet-800: #5B21B6;
+      --violet-900: #4C1D95;
+      --indigo-950: #1E1B4B;
+      --gray-50:    #F9FAFB;
+      --gray-100:   #F3F4F6;
+      --gray-200:   #E5E7EB;
+      --gray-400:   #9CA3AF;
+      --gray-500:   #6B7280;
+      --gray-600:   #4B5563;
+      --gray-900:   #111827;
+      --white:      #FFFFFF;
+
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+      --shadow-md: 0 4px 16px rgba(0,0,0,.10);
+      --shadow-lg: 0 10px 40px rgba(0,0,0,.14);
+      --radius:    12px;
+      --radius-sm: 8px;
+      --radius-lg: 20px;
+    }
+
+    body {
+      font-family: var(--font);
+      color: var(--indigo-950);
+      background: var(--white);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ── Utility ── */
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--violet-100); color: var(--violet-700);
+      font-size: .75rem; font-weight: 600; letter-spacing: .06em;
+      text-transform: uppercase; padding: 4px 12px; border-radius: 100px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 24px; border-radius: var(--radius-sm);
+      font-size: .95rem; font-weight: 600; cursor: pointer;
+      transition: transform .15s, box-shadow .15s, background .15s;
+      border: none;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--violet-600); color: var(--white);
+      box-shadow: 0 4px 14px rgba(124,58,237,.35);
+    }
+    .btn-primary:hover {
+      background: var(--violet-700);
+      box-shadow: 0 6px 20px rgba(124,58,237,.45);
+    }
+    .btn-ghost {
+      background: transparent; color: var(--violet-700);
+      border: 2px solid var(--violet-200);
+    }
+    .btn-ghost:hover { background: var(--violet-50); border-color: var(--violet-400); }
+    .btn-white {
+      background: var(--white); color: var(--violet-700);
+      box-shadow: var(--shadow-md);
+    }
+    .btn-white:hover { box-shadow: var(--shadow-lg); }
+
+    /* ── Animations ── */
+    .fade-in { opacity: 0; transform: translateY(22px); transition: opacity .55s ease, transform .55s ease; }
+    .fade-in.visible { opacity: 1; transform: none; }
+
+    /* ════════════════════════════════
+       NAVBAR
+    ════════════════════════════════ */
+    .navbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid transparent;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .navbar.scrolled {
+      border-color: var(--gray-200);
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 68px;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 1.25rem; font-weight: 800;
+      color: var(--violet-700); letter-spacing: -.02em;
+    }
+    .nav-logo .spark {
+      width: 32px; height: 32px; background: var(--violet-600);
+      border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      font-size: 17px; line-height: 1;
+    }
+    .nav-links { display: flex; align-items: center; gap: 32px; }
+    .nav-links a {
+      font-size: .9rem; font-weight: 500; color: var(--gray-600);
+      transition: color .15s;
+    }
+    .nav-links a:hover { color: var(--violet-700); }
+    .nav-cta { display: flex; align-items: center; gap: 12px; }
+    .nav-signin { font-size: .9rem; font-weight: 500; color: var(--gray-600); transition: color .15s; }
+    .nav-signin:hover { color: var(--violet-700); }
+    .nav-hamburger { display: none; background: none; border: none; cursor: pointer; padding: 4px; }
+    .nav-hamburger span {
+      display: block; width: 22px; height: 2px; background: var(--gray-600);
+      border-radius: 2px; margin: 5px 0; transition: .25s;
+    }
+
+    /* ════════════════════════════════
+       HERO
+    ════════════════════════════════ */
+    .hero {
+      padding: 88px 0 72px;
+      background: linear-gradient(160deg, var(--violet-50) 0%, var(--white) 60%);
+      overflow: hidden;
+    }
+    .hero-inner {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 56px; align-items: center;
+    }
+    .hero-tag { margin-bottom: 20px; }
+    .hero h1 {
+      font-size: clamp(2.2rem, 4vw, 3.25rem);
+      font-weight: 800; line-height: 1.12; letter-spacing: -.03em;
+      margin-bottom: 20px; color: var(--indigo-950);
+    }
+    .hero h1 span { color: var(--violet-600); }
+    .hero p {
+      font-size: 1.1rem; color: var(--gray-500); line-height: 1.7;
+      margin-bottom: 36px; max-width: 440px;
+    }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    /* ── Mockup ── */
+    .hero-mockup {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 64px rgba(109,40,217,.18), 0 2px 8px rgba(0,0,0,.06);
+      padding: 20px;
+      border: 1px solid var(--violet-200);
+      position: relative;
+    }
+    .mockup-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px; padding-bottom: 14px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .mockup-title { font-size: .85rem; font-weight: 700; color: var(--indigo-950); }
+    .mockup-badge {
+      font-size: .7rem; font-weight: 600; padding: 3px 10px;
+      border-radius: 100px; background: var(--violet-100); color: var(--violet-700);
+    }
+    .candidate-grid { display: flex; flex-direction: column; gap: 10px; }
+    .candidate-card {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--gray-50); border-radius: var(--radius-sm);
+      padding: 12px 14px; border: 1px solid var(--gray-100);
+      transition: box-shadow .15s;
+    }
+    .candidate-card:first-child { background: var(--violet-50); border-color: var(--violet-200); }
+    .avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: .85rem; color: var(--white); flex-shrink: 0;
+    }
+    .av-1 { background: linear-gradient(135deg, #7C3AED, #A78BFA); }
+    .av-2 { background: linear-gradient(135deg, #0EA5E9, #38BDF8); }
+    .av-3 { background: linear-gradient(135deg, #10B981, #34D399); }
+    .av-4 { background: linear-gradient(135deg, #F59E0B, #FBBF24); }
+    .cand-info { flex: 1; min-width: 0; }
+    .cand-name { font-size: .82rem; font-weight: 700; color: var(--indigo-950); margin-bottom: 2px; }
+    .cand-role { font-size: .72rem; color: var(--gray-500); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cand-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .score-ring {
+      width: 38px; height: 38px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .7rem; font-weight: 800;
+      border: 2.5px solid;
+    }
+    .score-a { border-color: var(--violet-500); color: var(--violet-700); background: var(--violet-50); }
+    .score-b { border-color: #10B981; color: #059669; background: #ECFDF5; }
+    .score-c { border-color: #0EA5E9; color: #0284C7; background: #F0F9FF; }
+    .score-d { border-color: #F59E0B; color: #D97706; background: #FFFBEB; }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+    }
+    .dot-top { background: var(--violet-500); }
+    .dot-rev { background: #10B981; }
+    .dot-new { background: #0EA5E9; }
+    .dot-pen { background: #F59E0B; }
+    .mockup-footer {
+      margin-top: 14px; padding-top: 12px;
+      border-top: 1px solid var(--gray-100);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .mockup-footer-text { font-size: .72rem; color: var(--gray-400); }
+    .mock-btn {
+      font-size: .72rem; font-weight: 600; color: var(--violet-600);
+      padding: 5px 12px; border-radius: 6px;
+      background: var(--violet-100); cursor: pointer;
+    }
+
+    /* ════════════════════════════════
+       STATS BAR
+    ════════════════════════════════ */
+    .stats {
+      background: var(--violet-700);
+      padding: 48px 0;
+    }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 32px; text-align: center;
+    }
+    .stat-item {}
+    .stat-number {
+      font-size: 2.25rem; font-weight: 800; color: var(--white);
+      letter-spacing: -.03em; line-height: 1;
+    }
+    .stat-label { font-size: .875rem; color: var(--violet-200); margin-top: 6px; font-weight: 500; }
+
+    /* ════════════════════════════════
+       FEATURES
+    ════════════════════════════════ */
+    .features { padding: 100px 0; background: var(--white); }
+    .section-header { text-align: center; margin-bottom: 64px; }
+    .section-header h2 {
+      font-size: clamp(1.75rem, 3vw, 2.5rem);
+      font-weight: 800; letter-spacing: -.03em;
+      color: var(--indigo-950); margin-top: 12px; margin-bottom: 14px;
+    }
+    .section-header p { font-size: 1.05rem; color: var(--gray-500); max-width: 520px; margin: 0 auto; }
+
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+    .feature-card {
+      background: var(--gray-50); border: 1px solid var(--gray-200);
+      border-radius: var(--radius); padding: 32px 28px;
+      transition: box-shadow .2s, transform .2s, border-color .2s;
+    }
+    .feature-card:hover {
+      box-shadow: 0 8px 32px rgba(124,58,237,.12);
+      border-color: var(--violet-200);
+      transform: translateY(-3px);
+    }
+    .feature-icon {
+      width: 52px; height: 52px; border-radius: var(--radius-sm);
+      background: var(--violet-100); display: flex; align-items: center;
+      justify-content: center; font-size: 1.5rem; margin-bottom: 20px;
+    }
+    .feature-card h3 {
+      font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; color: var(--indigo-950);
+    }
+    .feature-card p { font-size: .9rem; color: var(--gray-500); line-height: 1.65; }
+    .feature-link {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: .85rem; font-weight: 600; color: var(--violet-600);
+      margin-top: 16px; transition: gap .15s;
+    }
+    .feature-link:hover { gap: 8px; }
+
+    /* ════════════════════════════════
+       HOW IT WORKS
+    ════════════════════════════════ */
+    .how { padding: 100px 0; background: var(--violet-50); }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; position: relative; }
+    .steps::before {
+      content: '';
+      position: absolute; top: 36px; left: calc(16.66% + 36px); right: calc(16.66% + 36px);
+      height: 2px; background: var(--violet-200); z-index: 0;
+    }
+    .step { text-align: center; position: relative; z-index: 1; }
+    .step-num {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: var(--white); border: 2.5px solid var(--violet-300);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 24px; font-size: 1.5rem;
+      box-shadow: 0 4px 16px rgba(124,58,237,.15);
+    }
+    .step-num.active {
+      background: var(--violet-600); border-color: var(--violet-600);
+    }
+    .step-num.active span { color: var(--white); }
+    .step-count {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--violet-600); color: var(--white);
+      font-size: .75rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      position: absolute; top: -2px; right: -2px;
+    }
+    .step h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; color: var(--indigo-950); }
+    .step p { font-size: .9rem; color: var(--gray-500); line-height: 1.65; }
+
+    /* ════════════════════════════════
+       CTA SECTION
+    ════════════════════════════════ */
+    .cta-section {
+      padding: 100px 0;
+      background: linear-gradient(135deg, var(--violet-700) 0%, var(--violet-900) 100%);
+      text-align: center; position: relative; overflow: hidden;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute; top: -60%; left: 50%; transform: translateX(-50%);
+      width: 800px; height: 800px; border-radius: 50%;
+      background: rgba(255,255,255,.04); pointer-events: none;
+    }
+    .cta-section h2 {
+      font-size: clamp(1.75rem, 3vw, 2.75rem);
+      font-weight: 800; color: var(--white); letter-spacing: -.03em;
+      margin-top: 12px; margin-bottom: 16px;
+    }
+    .cta-section p { font-size: 1.05rem; color: var(--violet-200); margin-bottom: 40px; }
+    .cta-actions { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
+    .cta-note { margin-top: 20px; font-size: .85rem; color: var(--violet-300); }
+
+    /* ════════════════════════════════
+       FOOTER
+    ════════════════════════════════ */
+    footer {
+      background: var(--indigo-950); color: var(--gray-400);
+      padding: 40px 0;
+    }
+    .footer-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap;
+    }
+    .footer-logo {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 1.1rem; font-weight: 800; color: var(--white);
+    }
+    .footer-logo .spark { background: var(--violet-600); }
+    .footer-tagline { font-size: .8rem; color: var(--gray-500); margin-top: 4px; }
+    .footer-links { display: flex; gap: 28px; }
+    .footer-links a { font-size: .85rem; transition: color .15s; }
+    .footer-links a:hover { color: var(--white); }
+    .footer-copy { font-size: .8rem; color: var(--gray-500); }
+
+    /* ════════════════════════════════
+       RESPONSIVE
+    ════════════════════════════════ */
+    @media (max-width: 900px) {
+      .hero-inner { grid-template-columns: 1fr; }
+      .hero-mockup { max-width: 480px; margin: 0 auto; }
+      .features-grid { grid-template-columns: 1fr 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .steps { grid-template-columns: 1fr; gap: 32px; }
+      .steps::before { display: none; }
+    }
+
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .nav-signin { display: none; }
+      .nav-hamburger { display: block; }
+      .features-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .hero { padding: 60px 0 48px; }
+      .features, .how, .cta-section { padding: 72px 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════ NAVBAR ════════ -->
+<nav class="navbar" id="navbar">
+  <div class="container nav-inner">
+    <a href="#" class="nav-logo">
+      <div class="spark">✦</div>
+      MatchAI
+    </a>
+
+    <div class="nav-links">
+      <a href="#features">Product</a>
+      <a href="#how">How It Works</a>
+      <a href="#">Pricing</a>
+      <a href="#">About</a>
+    </div>
+
+    <div class="nav-cta">
+      <a href="#" class="nav-signin">Sign in</a>
+      <a href="#" class="btn btn-primary">Get Started Free</a>
+      <button class="nav-hamburger" id="hamburger" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ════════ HERO ════════ -->
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-text fade-in">
+      <div class="hero-tag">
+        <span class="tag">✦ AI-Powered Hiring</span>
+      </div>
+      <h1>
+        Hire Smarter.<br />
+        Screen <span>Faster.</span><br />
+        Find the Best.
+      </h1>
+      <p>
+        MatchAI conducts AI-powered video screening interviews and delivers a curated shortlist of top candidates — so your team spends time on people, not paperwork.
+      </p>
+      <div class="hero-actions">
+        <a href="#" class="btn btn-primary">Start Hiring Free →</a>
+        <a href="#how" class="btn btn-ghost">▷ &nbsp;See How It Works</a>
+      </div>
+    </div>
+
+    <div class="hero-mockup fade-in" style="transition-delay:.15s">
+      <div class="mockup-header">
+        <span class="mockup-title">Senior Product Designer — 4 shortlisted</span>
+        <span class="mockup-badge">AI Curated</span>
+      </div>
+      <div class="candidate-grid">
+
+        <div class="candidate-card">
+          <div class="avatar av-1">SR</div>
+          <div class="cand-info">
+            <div class="cand-name">Sarah Reynolds</div>
+            <div class="cand-role">5 yrs · Figma, Design Systems, B2B SaaS</div>
+          </div>
+          <div class="cand-right">
+            <div class="score-ring score-a">96</div>
+            <div class="status-dot dot-top" title="Top Match"></div>
+          </div>
+        </div>
+
+        <div class="candidate-card">
+          <div class="avatar av-2">JM</div>
+          <div class="cand-info">
+            <div class="cand-name">James Mitchell</div>
+            <div class="cand-role">7 yrs · Product Design, User Research</div>
+          </div>
+          <div class="cand-right">
+            <div class="score-ring score-b">91</div>
+            <div class="status-dot dot-rev" title="In Review"></div>
+          </div>
+        </div>
+
+        <div class="candidate-card">
+          <div class="avatar av-3">AL</div>
+          <div class="cand-info">
+            <div class="cand-name">Aisha Lewis</div>
+            <div class="cand-role">4 yrs · Mobile UX, Prototyping, Swift</div>
+          </div>
+          <div class="cand-right">
+            <div class="score-ring score-c">87</div>
+            <div class="status-dot dot-new" title="New"></div>
+          </div>
+        </div>
+
+        <div class="candidate-card">
+          <div class="avatar av-4">DK</div>
+          <div class="cand-info">
+            <div class="cand-name">David Kim</div>
+            <div class="cand-role">3 yrs · Visual Design, Brand, Framer</div>
+          </div>
+          <div class="cand-right">
+            <div class="score-ring score-d">82</div>
+            <div class="status-dot dot-pen" title="Pending"></div>
+          </div>
+        </div>
+
+      </div>
+      <div class="mockup-footer">
+        <span class="mockup-footer-text">128 applicants screened · Updated 2 min ago</span>
+        <span class="mock-btn">Review All →</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ STATS ════════ -->
+<section class="stats">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-item fade-in">
+        <div class="stat-number">50,000+</div>
+        <div class="stat-label">Candidates Screened</div>
+      </div>
+      <div class="stat-item fade-in" style="transition-delay:.1s">
+        <div class="stat-number">3×</div>
+        <div class="stat-label">Faster Time to Hire</div>
+      </div>
+      <div class="stat-item fade-in" style="transition-delay:.2s">
+        <div class="stat-number">94%</div>
+        <div class="stat-label">Client Satisfaction</div>
+      </div>
+      <div class="stat-item fade-in" style="transition-delay:.3s">
+        <div class="stat-number">200+</div>
+        <div class="stat-label">Companies Trust MatchAI</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ FEATURES ════════ -->
+<section class="features" id="features">
+  <div class="container">
+    <div class="section-header fade-in">
+      <span class="tag">Features</span>
+      <h2>Everything you need to hire with confidence</h2>
+      <p>From the first application to the final shortlist, MatchAI handles the screening — you focus on the people.</p>
+    </div>
+    <div class="features-grid">
+
+      <div class="feature-card fade-in">
+        <div class="feature-icon">🎥</div>
+        <h3>AI Video Screening</h3>
+        <p>Candidates complete async video interviews at their own pace. Our AI analyzes communication clarity, role fit, and soft skills — giving you rich, structured insights at scale.</p>
+        <span class="feature-link">Learn more →</span>
+      </div>
+
+      <div class="feature-card fade-in" style="transition-delay:.1s">
+        <div class="feature-icon">✦</div>
+        <h3>Curated Shortlists</h3>
+        <p>Stop sifting through hundreds of resumes. MatchAI surfaces only the top candidates, ranked by AI score with video highlights and written summaries ready for your team to review.</p>
+        <span class="feature-link">Learn more →</span>
+      </div>
+
+      <div class="feature-card fade-in" style="transition-delay:.2s">
+        <div class="feature-icon">⚖️</div>
+        <h3>Structured & Fair Evaluation</h3>
+        <p>Every candidate is assessed against the same role-specific criteria. Consistent, objective screening reduces unconscious bias and helps you build more diverse teams.</p>
+        <span class="feature-link">Learn more →</span>
+      </div>
+
+      <div class="feature-card fade-in" style="transition-delay:.05s">
+        <div class="feature-icon">⚡</div>
+        <h3>Instant Scalability</h3>
+        <p>Whether you're hiring for 1 role or 100, MatchAI screens every applicant with the same thoroughness. No scheduling headaches, no bottlenecks, no delays.</p>
+        <span class="feature-link">Learn more →</span>
+      </div>
+
+      <div class="feature-card fade-in" style="transition-delay:.15s">
+        <div class="feature-icon">🔗</div>
+        <h3>ATS Integrations</h3>
+        <p>MatchAI plugs directly into your existing workflow. Connect with Greenhouse, Lever, Workday, and more — so your team doesn't have to change a thing.</p>
+        <span class="feature-link">Learn more →</span>
+      </div>
+
+      <div class="feature-card fade-in" style="transition-delay:.25s">
+        <div class="feature-icon">📊</div>
+        <h3>Hiring Analytics</h3>
+        <p>Track pipeline health, screening conversion rates, and team decision patterns in one dashboard. Make smarter hiring decisions backed by real data.</p>
+        <span class="feature-link">Learn more →</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ════════ HOW IT WORKS ════════ -->
+<section class="how" id="how">
+  <div class="container">
+    <div class="section-header fade-in">
+      <span class="tag">How It Works</span>
+      <h2>From job post to shortlist in three steps</h2>
+      <p>MatchAI is designed to fit into your hiring process — not replace it.</p>
+    </div>
+    <div class="steps">
+
+      <div class="step fade-in">
+        <div class="step-num">
+          📋
+          <div class="step-count">1</div>
+        </div>
+        <h3>Define the Role</h3>
+        <p>Set your requirements, must-have skills, and custom screening questions. MatchAI uses your criteria to evaluate every applicant consistently.</p>
+      </div>
+
+      <div class="step fade-in" style="transition-delay:.15s">
+        <div class="step-num active">
+          🎬
+          <div class="step-count" style="background:#A78BFA">2</div>
+        </div>
+        <h3>Candidates Self-Record</h3>
+        <p>Applicants receive a link to complete their async video interview on their own schedule — no calendar coordination needed on your end.</p>
+      </div>
+
+      <div class="step fade-in" style="transition-delay:.3s">
+        <div class="step-num">
+          🏆
+          <div class="step-count">3</div>
+        </div>
+        <h3>Review Your Shortlist</h3>
+        <p>MatchAI ranks candidates by AI score and surfaces the top performers with video clips and written summaries. You pick the best — fast.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ════════ CTA ════════ -->
+<section class="cta-section">
+  <div class="container">
+    <div class="fade-in">
+      <span class="tag" style="background:rgba(255,255,255,.15);color:#EDE9FE;">Get Started</span>
+      <h2>Ready to find your next great hire?</h2>
+      <p>Join 200+ companies using MatchAI to build better teams, faster.</p>
+      <div class="cta-actions">
+        <a href="#" class="btn btn-white">Start Hiring Free →</a>
+        <a href="#" class="btn" style="background:rgba(255,255,255,.12);color:#EDE9FE;border:2px solid rgba(255,255,255,.25);">Book a Demo</a>
+      </div>
+      <p class="cta-note">No credit card required · Free for up to 3 active roles</p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ FOOTER ════════ -->
+<footer>
+  <div class="container footer-inner">
+    <div>
+      <div class="footer-logo">
+        <div class="spark" style="width:28px;height:28px;font-size:14px;border-radius:7px;display:flex;align-items:center;justify-content:center;">✦</div>
+        MatchAI
+      </div>
+      <div class="footer-tagline">AI-powered hiring. Human-centered decisions.</div>
+    </div>
+    <div class="footer-links">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Contact</a>
+      <a href="#">Blog</a>
+    </div>
+    <div class="footer-copy">© 2026 MatchAI, Inc. All rights reserved.</div>
+  </div>
+</footer>
+
+<script>
+  // ── Navbar shadow on scroll ──
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 10);
+  });
+
+  // ── Fade-in on scroll via IntersectionObserver ──
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
