@@ -1,0 +1,45 @@
+name: Daily Article & Podcast Digest
+
+on:
+  schedule:
+    # 02:00 UTC = 07:30 IST  — adjust to taste
+    - cron: '0 2 * * *'
+  workflow_dispatch: {}
+
+jobs:
+  summarize:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Article Podcast Summarizer
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Restore processed-URLs state
+        uses: actions/cache@v4
+        with:
+          path: Article Podcast Summarizer/.processed_urls.json
+          key: summary-processed-urls-v1
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run summarizer
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_SUMMARY_PAGE_ID: ${{ secrets.NOTION_SUMMARY_PAGE_ID }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TWILIO_ACCOUNT_SID: ${{ secrets.TWILIO_ACCOUNT_SID }}
+          TWILIO_AUTH_TOKEN: ${{ secrets.TWILIO_AUTH_TOKEN }}
+          TWILIO_WHATSAPP_FROM: ${{ secrets.TWILIO_WHATSAPP_FROM }}
+          WHATSAPP_TO: ${{ secrets.WHATSAPP_TO }}
+          PROCESSED_URLS_FILE: Article Podcast Summarizer/.processed_urls.json
+        run: python scripts/summarize.py
